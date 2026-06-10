@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a3a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>LifeAudit</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+:root{
+  --gd:#0f2a1c;--gm:#2d6a4f;--gl:#52b788;--gp:#d8f3dc;--gp2:#b7e4c7;
+  --am:#e9a84c;--ap:#fff3cd;--rs:#e63946;--rp:#ffe8ea;
+  --pu:#7e22ce;--pup:#f3e8ff;
+  --tp:#1a1a18;--ts:#3d4a38;--tm:#6b7268;--tl:#a8b0a3;
+  --bd:#e3e8df;--bd2:#eef1ea;--bg:#f5f7f3;--wh:#fff;
+  --r:14px;--rsm:10px;--rxs:6px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --header-h:54px;--bottom-h:62px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+body{
+  font-family:'DM Sans',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  background:var(--bg);color:var(--tp);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  user-select:none;-webkit-user-select:none;
+}
+input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:text}
+
+/* ─── APP SHELL ─── */
+.app{
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  max-width:540px;margin:0 auto;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+
+/* ─── HEADER ─── */
+.appbar{
+  flex-shrink:0;height:var(--header-h);padding-top:var(--safe-t);
+  background:var(--wh);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+  padding-left:18px;padding-right:18px;
+  position:relative;z-index:10;
+}
+.appbar-center{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
+.appbar-back{
+  width:34px;height:34px;display:none;align-items:center;justify-content:center;
+  background:transparent;border:none;font-size:22px;color:var(--gd);cursor:pointer;
+  margin-right:6px;margin-left:-8px;border-radius:50%;
+  transition:background .15s;flex-shrink:0;
+}
+.appbar-back:active{background:var(--bg)}
+.appbar.has-back .appbar-back{display:flex}
+.appbar-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--gd);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.appbar-sub{font-size:11px;color:var(--tm);margin-top:1px}
+.appbar-action{
+  width:38px;height:38px;border-radius:50%;border:none;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  cursor:pointer;color:var(--gd);transition:background .15s;flex-shrink:0;
+}
+.appbar-action:active{background:var(--gp)}
+
+/* ─── SCREEN STACK ─── */
+.screens{
+  flex:1;position:relative;overflow:hidden;
+}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--bottom-h) + var(--safe-b) + 12px);
+  background:var(--bg);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease);
+}
+.screen.active{opacity:1;pointer-events:auto}
+.screen-detail{
+  position:absolute;inset:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--safe-b) + 80px);
+  background:var(--bg);z-index:20;
+  transform:translateX(100%);
+  transition:transform .32s var(--ease);
+  display:flex;flex-direction:column;
+}
+.screen-detail.active{transform:translateX(0)}
+.screen-detail .detail-header{
+  flex-shrink:0;background:var(--wh);border-bottom:1px solid var(--bd);
+  padding:.6rem 1rem .9rem;padding-top:calc(var(--safe-t) + .6rem);
+  position:sticky;top:0;z-index:10;
+}
+.detail-top{display:flex;align-items:center;gap:8px;margin-bottom:.6rem}
+.detail-back{
+  width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--gd);
+}
+.detail-back:active{background:var(--gp)}
+.detail-title-row{flex:1;min-width:0}
+.detail-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--gd);line-height:1.1}
+.detail-subtitle{font-size:11px;color:var(--tm);margin-top:1px}
+.detail-content{padding:1rem;flex:1}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav{
+  flex-shrink:0;height:calc(var(--bottom-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  background:var(--wh);border-top:1px solid var(--bd);
+  display:flex;align-items:stretch;justify-content:space-around;
+  position:relative;z-index:30;
+  box-shadow:0 -4px 20px rgba(0,0,0,.04);
+}
+.nav-tab{
+  flex:1;background:transparent;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-family:inherit;color:var(--tm);font-size:10px;font-weight:500;
+  padding:5px 0 0;position:relative;
+  transition:color .15s;
+}
+.nav-tab .nav-icon{font-size:21px;line-height:1;transition:transform .2s var(--ease-spring)}
+.nav-tab.on{color:var(--gm)}
+.nav-tab.on .nav-icon{transform:scale(1.08)}
+.nav-tab.fab{position:relative}
+.nav-tab.fab .fab-circle{
+  position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gm),var(--gl));
+  box-shadow:0 6px 20px rgba(45,106,79,.4);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:26px;font-weight:300;
+  transition:transform .2s var(--ease-spring);
+}
+.nav-tab.fab:active .fab-circle{transform:translateX(-50%) scale(.92)}
+.nav-tab.fab .fab-lbl{margin-top:38px;font-size:10px}
+
+/* ─── HERO CARD ─── */
+.hero{
+  margin:1rem 1rem 0;border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,#1a3a2a,#0f2a1c);position:relative;
+  padding:1.4rem 1.3rem 1.2rem;color:#fff;
+}
+.hero::before{
+  content:'';position:absolute;right:-40px;top:-50px;width:220px;height:220px;
+  background:radial-gradient(circle,rgba(82,183,136,.25),transparent 70%);
+  pointer-events:none;
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem;position:relative}
+.hero-site{font-family:'DM Serif Display',serif;font-size:20px;line-height:1.15}
+.hero-meta{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px}
+.hero-grade{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(82,183,136,.22);color:var(--gl);
+  padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;
+}
+.hero-bottom{display:flex;align-items:center;gap:1rem;position:relative}
+.hero-gauge{position:relative;width:90px;height:90px;flex-shrink:0}
+.hero-gauge svg{width:90px;height:90px;transform:rotate(-90deg)}
+.gauge-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8}
+.gauge-fill{fill:none;stroke:var(--gl);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.hero-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-pct-val{font-family:'DM Serif Display',serif;font-size:24px;line-height:1}
+.hero-pct-lbl{font-size:9px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em}
+.hero-info{flex:1}
+.hero-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+.hero-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,.08)}
+.hero-row-lbl{color:rgba(255,255,255,.5)}
+.hero-row-val{font-weight:500;color:#fff}
+
+/* ─── KPI STRIP ─── */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  margin:1rem;
+}
+.kpi-card{
+  background:var(--wh);border-radius:var(--r);padding:1rem;
+  border:1px solid var(--bd);
+  display:flex;flex-direction:column;gap:2px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.kpi-card:active{transform:scale(.97)}
+.kpi-num{font-family:'DM Serif Display',serif;font-size:28px;line-height:1}
+.kpi-lbl{font-size:11px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi-meta{font-size:11px;color:var(--tl);margin-top:1px}
+.kpi-r{color:var(--rs)}.kpi-a{color:var(--am)}.kpi-g{color:var(--gm)}.kpi-p{color:var(--pu)}
+
+/* ─── SECTION TITLE ─── */
+.sect-title{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:1rem 1rem .5rem;
+}
+.sect-h{font-family:'DM Serif Display',serif;font-size:17px;color:var(--gd)}
+.sect-more{font-size:12px;color:var(--gm);font-weight:600;background:none;border:none;cursor:pointer}
+
+/* ─── ALERT CARDS ─── */
+.alert-list{display:flex;flex-direction:column;gap:8px;padding:0 1rem}
+.alert-card{
+  background:var(--wh);border-radius:var(--rsm);padding:.85rem 1rem;
+  border:1px solid var(--bd);display:flex;align-items:flex-start;gap:11px;
+  cursor:pointer;transition:transform .15s;border-left:4px solid;
+}
+.alert-card:active{transform:scale(.98)}
+.alert-card.al-r{border-left-color:var(--rs)}
+.alert-card.al-a{border-left-color:var(--am)}
+.alert-card.al-g{border-left-color:var(--gm)}
+.alert-icon{font-size:18px;flex-shrink:0}
+.alert-body{flex:1;min-width:0}
+.alert-title{font-weight:600;font-size:13px;color:var(--tp);margin-bottom:2px}
+.alert-text{font-size:12px;color:var(--tm);line-height:1.45}
+.alert-arrow{font-size:14px;color:var(--tl);flex-shrink:0}
+
+/* ─── SECTION GRID (INSPECT) ─── */
+.search-bar{
+  margin:1rem 1rem .5rem;background:var(--wh);border:1px solid var(--bd);
+  border-radius:var(--rsm);padding:.7rem 1rem;display:flex;align-items:center;gap:10px;
+}
+.search-bar input{
+  flex:1;border:none;outline:none;font-family:inherit;font-size:14px;background:transparent;
+}
+.section-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:.5rem 1rem 0;
+}
+.sect-card{
+  background:var(--wh);border-radius:var(--r);padding:1rem;cursor:pointer;
+  border:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;
+  transition:transform .15s,border-color .15s;min-height:130px;
+  position:relative;overflow:hidden;
+}
+.sect-card:active{transform:scale(.97);border-color:var(--gl)}
+.sect-icon{font-size:26px;line-height:1}
+.sect-name{font-weight:600;font-size:14px;color:var(--tp);line-height:1.2}
+.sect-stats{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.sect-stat{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tm)}
+.sect-score{
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;
+}
+.ss-ex{background:var(--gp);color:var(--gd)}
+.ss-ac{background:var(--ap);color:#7a5010}
+.ss-po{background:var(--rp);color:#a03030}
+
+/* ─── DETAIL SCREEN CONTENT ─── */
+.score-block{
+  background:var(--wh);border-radius:var(--r);padding:1rem;margin-bottom:1rem;
+  border:1px solid var(--bd);
+}
+.score-block-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem}
+.score-block-lbl{font-size:11px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.score-block-val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--gd)}
+.star-row{display:flex;gap:6px;justify-content:space-between}
+.star{
+  width:46px;height:42px;border-radius:9px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:14px;
+  border:1.5px solid var(--bd);background:var(--wh);color:var(--tl);
+  transition:all .12s var(--ease-spring);
+}
+.star.on{background:var(--gm);color:#fff;border-color:var(--gm);transform:scale(1.04)}
+.star:active{transform:scale(.95)}
+
+/* ─── TAB BAR ─── */
+.tab-bar{
+  display:flex;gap:6px;margin-bottom:1rem;
+  background:var(--bd2);border-radius:var(--rsm);padding:3px;
+}
+.tab-bar button{
+  flex:1;border:none;padding:.55rem;font-family:inherit;font-size:13px;font-weight:600;
+  border-radius:7px;background:transparent;color:var(--tm);cursor:pointer;
+  transition:all .15s;
+}
+.tab-bar button.on{background:var(--wh);color:var(--gd);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+/* ─── NOTE BLOCKS ─── */
+.field-block{margin-bottom:.9rem;background:var(--wh);border-radius:var(--r);padding:1rem;border:1px solid var(--bd)}
+.field-lbl{font-size:11px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.field-block textarea{
+  width:100%;border:none;outline:none;font-family:inherit;font-size:14px;line-height:1.55;
+  color:var(--tp);background:transparent;resize:none;min-height:60px;
+}
+.field-block textarea::placeholder{color:var(--tl)}
+
+/* ─── PHOTO GRID ─── */
+.photo-grid-m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.photo-grid-m.col3{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.photo-slot-m{
+  aspect-ratio:1;border-radius:var(--rsm);overflow:hidden;
+  background:var(--bg2);border:1.5px dashed var(--bd);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--tm);font-size:11px;gap:4px;position:relative;
+  transition:all .15s;
+}
+.photo-slot-m:active{transform:scale(.97);background:var(--gp)}
+.photo-slot-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot-m .rm-btn{
+  position:absolute;top:5px;right:5px;
+  width:24px;height:24px;border-radius:50%;border:none;
+  background:rgba(15,26,18,.7);color:#fff;font-size:13px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+}
+.photo-slot-m.has-img .rm-btn{display:flex}
+.photo-icon-m{font-size:22px}
+
+/* ─── ACTION ITEMS ─── */
+.filter-pills{
+  display:flex;gap:6px;padding:.5rem 1rem;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.filter-pills::-webkit-scrollbar{display:none}
+.fpill{
+  flex-shrink:0;padding:.42rem .9rem;background:var(--wh);
+  border:1px solid var(--bd);border-radius:99px;font-size:12px;font-weight:600;
+  color:var(--ts);cursor:pointer;transition:all .15s;font-family:inherit;
+}
+.fpill.on{background:var(--gd);color:#fff;border-color:var(--gd)}
+
+.action-list-m{padding:0 1rem;display:flex;flex-direction:column;gap:8px}
+.action-m{
+  background:var(--wh);border-radius:var(--rsm);padding:.85rem 1rem;
+  border:1px solid var(--bd);display:flex;align-items:flex-start;gap:11px;
+  border-left:4px solid;cursor:pointer;
+  transition:transform .15s,background .15s;
+}
+.action-m:active{transform:scale(.99);background:#fafbf8}
+.action-m.am-h{border-left-color:var(--rs)}
+.action-m.am-m{border-left-color:var(--am)}
+.action-m.am-l{border-left-color:var(--gm)}
+.action-cb-m{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--bd);
+  flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:var(--wh);transition:all .15s;
+}
+.action-cb-m.checked{background:var(--gm);border-color:var(--gm)}
+.action-cb-m.checked::after{content:'✓';color:#fff;font-size:13px;font-weight:700}
+.action-body{flex:1;min-width:0}
+.action-text-m{font-size:13.5px;line-height:1.45;color:var(--ts)}
+.action-text-m.done{text-decoration:line-through;color:var(--tl)}
+.action-meta{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:11px;color:var(--tm)}
+.action-pri{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}
+.am-h .action-pri{background:var(--rp);color:#a03030}
+.am-m .action-pri{background:var(--ap);color:#7a5010}
+.am-l .action-pri{background:var(--gp);color:var(--gd)}
+
+/* ─── FAB MENU ─── */
+.fab-menu-overlay{
+  position:fixed;inset:0;z-index:50;background:rgba(15,26,18,.55);
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+}
+.fab-menu-overlay.open{opacity:1;pointer-events:auto}
+.fab-menu{
+  position:absolute;bottom:calc(var(--bottom-h) + var(--safe-b) + 16px);
+  left:50%;transform:translateX(-50%) translateY(20px) scale(.92);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;transition:all .3s var(--ease-spring);pointer-events:none;
+}
+.fab-menu-overlay.open .fab-menu{transform:translateX(-50%) translateY(0) scale(1);opacity:1;pointer-events:auto}
+.fab-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--wh);border-radius:99px;padding:.7rem 1.2rem .7rem .8rem;
+  box-shadow:0 4px 20px rgba(0,0,0,.18);cursor:pointer;
+  border:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--gd);
+  transform:translateY(20px);opacity:0;transition:all .3s var(--ease-spring);
+  min-width:200px;
+}
+.fab-menu-overlay.open .fab-item{transform:translateY(0);opacity:1}
+.fab-menu-overlay.open .fab-item:nth-child(1){transition-delay:.05s}
+.fab-menu-overlay.open .fab-item:nth-child(2){transition-delay:.1s}
+.fab-menu-overlay.open .fab-item:nth-child(3){transition-delay:.15s}
+.fab-menu-overlay.open .fab-item:nth-child(4){transition-delay:.2s}
+.fab-item:active{transform:scale(.96)}
+.fab-item-icon{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.fi-voice{background:linear-gradient(135deg,#7e22ce,#a855f7);color:#fff}
+.fi-cam{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+.fi-note{background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff}
+.fi-task{background:linear-gradient(135deg,#10b981,#22c55e);color:#fff}
+
+/* ─── BOTTOM SHEET (Voice) ─── */
+.sheet-overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(15,26,18,.6);
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.sheet-overlay.open{opacity:1;pointer-events:auto}
+.sheet{
+  background:var(--wh);border-radius:24px 24px 0 0;
+  padding:.8rem 1.2rem calc(1.5rem + var(--safe-b));
+  transform:translateY(100%);transition:transform .32s var(--ease);
+  max-height:85vh;display:flex;flex-direction:column;gap:1rem;
+}
+.sheet-overlay.open .sheet{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;border-radius:99px;background:var(--bd);margin:0 auto}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem}
+.sheet-title{font-family:'DM Serif Display',serif;font-size:19px;color:var(--gd)}
+.sheet-sub{font-size:12px;color:var(--tm);background:var(--pup);color:var(--pu);padding:3px 10px;border-radius:99px;font-weight:600}
+.sheet-close{
+  width:32px;height:32px;border-radius:50%;border:none;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:var(--tm);
+}
+
+/* Voice */
+.mic-stage{display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:1rem 0}
+.mic-btn-big{
+  width:90px;height:90px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--pu),#a855f7);color:#fff;font-size:34px;
+  box-shadow:0 8px 28px rgba(126,34,206,.4);position:relative;
+  transition:transform .15s;
+}
+.mic-btn-big:active{transform:scale(.94)}
+.mic-btn-big.rec{background:linear-gradient(135deg,var(--rs),#f97316);box-shadow:0 8px 28px rgba(230,57,70,.45)}
+.mic-btn-big.rec::before,.mic-btn-big.rec::after{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(230,57,70,.6);animation:rip 1.5s ease-out infinite;
+}
+.mic-btn-big.rec::after{animation-delay:.6s}
+@keyframes rip{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+.mic-label{font-size:13px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.06em}
+.transcript-box{
+  min-height:80px;max-height:160px;overflow-y:auto;
+  background:var(--bg);border-radius:var(--rsm);padding:.8rem 1rem;
+  font-size:14px;line-height:1.55;
+}
+.transcript-box .interim{color:var(--tl);font-style:italic}
+.transcript-ph{color:var(--tl);font-style:italic;font-size:13px}
+.sheet-actions{display:flex;gap:8px}
+.sheet-btn{
+  flex:1;padding:.85rem;border-radius:var(--rsm);border:none;
+  font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  transition:transform .12s,opacity .15s;
+}
+.sheet-btn:active{transform:scale(.97)}
+.sheet-btn:disabled{opacity:.4;pointer-events:none}
+.sb-primary{background:linear-gradient(135deg,var(--pu),#a855f7);color:#fff}
+.sb-ghost{background:var(--bg);color:var(--ts)}
+.sheet-lang{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tm)}
+.sheet-lang select{
+  font-family:inherit;font-size:12px;padding:.35rem .6rem;
+  border:1px solid var(--bd);border-radius:6px;background:var(--wh);outline:none;color:var(--ts);
+}
+
+/* Photo source picker — action sheet */
+.action-sheet{
+  background:var(--wh);border-radius:24px 24px 0 0;
+  padding:1rem 1.2rem calc(1.5rem + var(--safe-b));
+  transform:translateY(100%);transition:transform .32s var(--ease);
+  display:flex;flex-direction:column;gap:8px;
+}
+.sheet-overlay.open .action-sheet{transform:translateY(0)}
+.as-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--gd);text-align:center;margin-bottom:8px}
+.as-btn{
+  display:flex;align-items:center;gap:14px;
+  padding:1rem 1.2rem;border:1px solid var(--bd);border-radius:var(--r);
+  background:var(--wh);cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;color:var(--tp);
+  transition:background .15s,transform .12s;text-align:left;
+}
+.as-btn:active{background:var(--bg);transform:scale(.98)}
+.as-icon{
+  width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.as-ic-cam{background:#fef3c7;color:#92400e}
+.as-ic-gal{background:#dbeafe;color:#1e40af}
+.as-meta{font-size:11px;color:var(--tm);font-weight:400;margin-top:1px}
+.as-cancel{padding:.85rem;text-align:center;background:transparent;border:none;color:var(--tm);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:calc(var(--bottom-h) + var(--safe-b) + 80px);
+  left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--gd);color:#fff;
+  padding:.55rem 1.2rem;border-radius:99px;font-size:13px;font-weight:500;
+  box-shadow:0 6px 24px rgba(0,0,0,.2);
+  opacity:0;transition:opacity .25s,transform .25s;
+  pointer-events:none;z-index:100;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── MORE/SETTINGS ─── */
+.list-group{
+  background:var(--wh);border-radius:var(--r);margin:0 1rem 1rem;
+  border:1px solid var(--bd);overflow:hidden;
+}
+.list-row{
+  display:flex;align-items:center;gap:14px;
+  padding:.95rem 1rem;cursor:pointer;border-bottom:1px solid var(--bd2);
+  transition:background .15s;
+}
+.list-row:last-child{border-bottom:none}
+.list-row:active{background:var(--bg)}
+.list-row-icon{
+  width:34px;height:34px;border-radius:9px;background:var(--gp);color:var(--gd);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.list-row-body{flex:1;min-width:0}
+.list-row-title{font-size:14px;font-weight:500;color:var(--tp)}
+.list-row-sub{font-size:11px;color:var(--tm);margin-top:1px}
+.list-row-arrow{color:var(--tl);font-size:16px}
+.list-group-label{padding:.5rem 1rem .35rem 1.1rem;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--tm)}
+
+.empty-state{
+  text-align:center;padding:3rem 1.5rem;color:var(--tm);
+}
+.empty-icon{font-size:48px;margin-bottom:1rem;opacity:.4}
+.empty-title{font-size:15px;font-weight:600;color:var(--ts);margin-bottom:4px}
+.empty-text{font-size:12px;color:var(--tm)}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════ APP BAR ═══════════ -->
+  <header class="appbar" id="appbar">
+    <button class="appbar-back" onclick="goHome()">‹</button>
+    <div class="appbar-center">
+      <div class="appbar-title" id="appbar-title">LifeAudit</div>
+      <div class="appbar-sub" id="appbar-sub">Newberry House · April 2026</div>
+    </div>
+    <button class="appbar-action" onclick="showToast('Notifications')">🔔</button>
+  </header>
+
+  <!-- ═══════════ SCREEN STACK ═══════════ -->
+  <div class="screens" id="screens">
+
+    <!-- ─── HOME ─── -->
+    <section class="screen active" id="scr-home">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-site">Newberry House</div>
+            <div class="hero-meta">Montessori School · April 2026</div>
+          </div>
+          <div class="hero-grade" id="hero-grade">✦ Excellent</div>
+        </div>
+        <div class="hero-bottom">
+          <div class="hero-gauge">
+            <svg viewBox="0 0 90 90"><circle class="gauge-bg" cx="45" cy="45" r="36"/><circle class="gauge-fill" id="gauge-arc" cx="45" cy="45" r="36" stroke-dasharray="226.2" stroke-dashoffset="33.9"/></svg>
+            <div class="hero-pct"><div class="hero-pct-val" id="hero-pct">85%</div><div class="hero-pct-lbl">Score</div></div>
+          </div>
+          <div class="hero-info">
+            <div class="hero-row"><span class="hero-row-lbl">Inspector</span><span class="hero-row-val">Tania A.</span></div>
+            <div class="hero-row"><span class="hero-row-lbl">Date</span><span class="hero-row-val">28 Apr 2026</span></div>
+            <div class="hero-row"><span class="hero-row-lbl">Period</span><span class="hero-row-val">April 2026</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card" onclick="showActions('urgent')">
+          <div class="kpi-num kpi-r">4</div>
+          <div class="kpi-lbl">Urgent</div>
+          <div class="kpi-meta">Action required →</div>
+        </div>
+        <div class="kpi-card" onclick="showActions('pending')">
+          <div class="kpi-num kpi-a">8</div>
+          <div class="kpi-lbl">Pending</div>
+          <div class="kpi-meta">This period →</div>
+        </div>
+        <div class="kpi-card" onclick="showActions('done')">
+          <div class="kpi-num kpi-g">8</div>
+          <div class="kpi-lbl">Completed</div>
+          <div class="kpi-meta">Upgrades finished →</div>
+        </div>
+        <div class="kpi-card" onclick="openSection('invasive')">
+          <div class="kpi-num kpi-r">1</div>
+          <div class="kpi-lbl">Invasive</div>
+          <div class="kpi-meta">NEMBA Cat. 1b →</div>
+        </div>
+      </div>
+
+      <div class="sect-title">
+        <div class="sect-h">Priority Alerts</div>
+        <button class="sect-more" onclick="setTab('actions')">View all</button>
+      </div>
+      <div class="alert-list">
+        <div class="alert-card al-r" onclick="openSection('invasive')">
+          <div class="alert-icon">⛔</div>
+          <div class="alert-body">
+            <div class="alert-title">NEMBA Cat. 1b at B2</div>
+            <div class="alert-text">Canna indica must be removed immediately</div>
+          </div>
+          <div class="alert-arrow">›</div>
+        </div>
+        <div class="alert-card al-r" onclick="openSection('trees')">
+          <div class="alert-icon">🌳</div>
+          <div class="alert-body">
+            <div class="alert-title">3 dead Poplar trees</div>
+            <div class="alert-text">Near staff room — relocate beehive first</div>
+          </div>
+          <div class="alert-arrow">›</div>
+        </div>
+        <div class="alert-card al-r" onclick="openSection('trees')">
+          <div class="alert-icon">🌿</div>
+          <div class="alert-body">
+            <div class="alert-title">Fig tree at B7</div>
+            <div class="alert-text">Remove before root damage to structure</div>
+          </div>
+          <div class="alert-arrow">›</div>
+        </div>
+        <div class="alert-card al-a" onclick="openSection('lawns')">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-body">
+            <div class="alert-title">Clover infestation expanding</div>
+            <div class="alert-text">Manual weed control needed on all lawns</div>
+          </div>
+          <div class="alert-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="sect-title">
+        <div class="sect-h">Recent Completed</div>
+        <button class="sect-more" onclick="showActions('done')">View all</button>
+      </div>
+      <div class="alert-list" style="padding-bottom:1rem">
+        <div class="alert-card al-g">
+          <div class="alert-icon">✅</div>
+          <div class="alert-body">
+            <div class="alert-title">Lemon trees treated</div>
+            <div class="alert-text">Chlorosis recovery confirmed</div>
+          </div>
+        </div>
+        <div class="alert-card al-g">
+          <div class="alert-icon">✅</div>
+          <div class="alert-body">
+            <div class="alert-title">Parking berm upgrade</div>
+            <div class="alert-text">New reception waiting area installed</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── INSPECT ─── -->
+    <section class="screen" id="scr-inspect">
+      <div class="search-bar">
+        <span style="color:var(--tm)">🔍</span>
+        <input type="text" placeholder="Search sections, notes, items…" oninput="searchSections(this.value)">
+      </div>
+      <div class="section-grid" id="section-grid"></div>
+    </section>
+
+    <!-- ─── ACTIONS ─── -->
+    <section class="screen" id="scr-actions">
+      <div class="filter-pills" id="action-filters">
+        <button class="fpill on" onclick="filterActions('all',this)">All · 20</button>
+        <button class="fpill" onclick="filterActions('urgent',this)">🚨 Urgent · 4</button>
+        <button class="fpill" onclick="filterActions('pending',this)">⏳ Pending · 8</button>
+        <button class="fpill" onclick="filterActions('done',this)">✓ Done · 8</button>
+      </div>
+      <div class="action-list-m" id="action-list-m"></div>
+    </section>
+
+    <!-- ─── MORE ─── -->
+    <section class="screen" id="scr-more">
+      <div class="list-group-label">Site</div>
+      <div class="list-group">
+        <div class="list-row" onclick="showToast('Select site')">
+          <div class="list-row-icon">🏫</div>
+          <div class="list-row-body"><div class="list-row-title">Newberry House Montessori</div><div class="list-row-sub">Switch to another site</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+        <div class="list-row" onclick="showToast('April 2026 report')">
+          <div class="list-row-icon">📅</div>
+          <div class="list-row-body"><div class="list-row-title">April 2026</div><div class="list-row-sub">Switch reporting period</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="list-group-label">Reports</div>
+      <div class="list-group">
+        <div class="list-row" onclick="showToast('Generating PDF…')">
+          <div class="list-row-icon">📄</div>
+          <div class="list-row-body"><div class="list-row-title">Generate PDF Report</div><div class="list-row-sub">Export current month</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+        <div class="list-row" onclick="showToast('Past reports')">
+          <div class="list-row-icon">📚</div>
+          <div class="list-row-body"><div class="list-row-title">Report History</div><div class="list-row-sub">11 previous reports</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+        <div class="list-row" onclick="showToast('Sharing report')">
+          <div class="list-row-icon">📤</div>
+          <div class="list-row-body"><div class="list-row-title">Share Report</div><div class="list-row-sub">Email or link</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="list-group-label">Sync & Data</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-row-icon" style="background:var(--gp2)">🔄</div>
+          <div class="list-row-body"><div class="list-row-title">Synced</div><div class="list-row-sub">Last sync: just now</div></div>
+        </div>
+        <div class="list-row" onclick="showToast('Working offline')">
+          <div class="list-row-icon">📴</div>
+          <div class="list-row-body"><div class="list-row-title">Offline Mode</div><div class="list-row-sub">Auto-sync when online</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="list-group-label">Account</div>
+      <div class="list-group">
+        <div class="list-row" onclick="showToast('Tania Ahlers')">
+          <div class="list-row-icon">👤</div>
+          <div class="list-row-body"><div class="list-row-title">Tania Ahlers</div><div class="list-row-sub">Life Green Group · Inspector</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+        <div class="list-row" onclick="showToast('Settings')">
+          <div class="list-row-icon">⚙️</div>
+          <div class="list-row-body"><div class="list-row-title">Settings</div><div class="list-row-sub">Preferences & notifications</div></div>
+          <div class="list-row-arrow">›</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:1rem;font-size:11px;color:var(--tl)">
+        LifeAudit Mobile v1.0 · Life Green Group © 2026
+      </div>
+    </section>
+
+    <!-- ─── SECTION DETAIL (overlay) ─── -->
+    <section class="screen-detail" id="scr-detail">
+      <div class="detail-header">
+        <div class="detail-top">
+          <button class="detail-back" onclick="closeSection()">‹</button>
+          <div class="detail-title-row">
+            <div class="detail-title" id="detail-title">Section</div>
+            <div class="detail-subtitle" id="detail-subtitle">Tap stars to score · Tap mic to record</div>
+          </div>
+          <button class="appbar-action" onclick="openFabFor(currentSection)">🎤</button>
+        </div>
+        <div class="tab-bar">
+          <button class="on" onclick="setDetailTab('notes',this)">Notes</button>
+          <button onclick="setDetailTab('photos',this)">Photos</button>
+          <button onclick="setDetailTab('actions',this)">Actions</button>
+        </div>
+      </div>
+      <div class="detail-content" id="detail-content"></div>
+    </section>
+
+  </div>
+
+  <!-- ═══════════ BOTTOM NAV ═══════════ -->
+  <nav class="bottom-nav">
+    <button class="nav-tab on" data-tab="home" onclick="setTab('home',this)">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-tab" data-tab="inspect" onclick="setTab('inspect',this)">
+      <span class="nav-icon">📋</span><span>Inspect</span>
+    </button>
+    <button class="nav-tab fab" onclick="openFab()">
+      <div class="fab-circle">+</div>
+      <span class="fab-lbl">Add</span>
+    </button>
+    <button class="nav-tab" data-tab="actions" onclick="setTab('actions',this)">
+      <span class="nav-icon">✓</span><span>Actions</span>
+    </button>
+    <button class="nav-tab" data-tab="more" onclick="setTab('more',this)">
+      <span class="nav-icon">⋯</span><span>More</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ═══════════ FAB QUICK MENU ═══════════ -->
+<div class="fab-menu-overlay" id="fab-overlay" onclick="if(event.target===this)closeFab()">
+  <div class="fab-menu">
+    <button class="fab-item" onclick="quickAction('voice')">
+      <div class="fab-item-icon fi-voice">🎤</div>
+      <span>Voice Note</span>
+    </button>
+    <button class="fab-item" onclick="quickAction('camera')">
+      <div class="fab-item-icon fi-cam">📷</div>
+      <span>Take Photo</span>
+    </button>
+    <button class="fab-item" onclick="quickAction('note')">
+      <div class="fab-item-icon fi-note">📝</div>
+      <span>Quick Note</span>
+    </button>
+    <button class="fab-item" onclick="quickAction('task')">
+      <div class="fab-item-icon fi-task">✓</div>
+      <span>Add Action</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ VOICE SHEET ═══════════ -->
+<div class="sheet-overlay" id="voice-overlay" onclick="if(event.target===this)closeVoice()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title">Voice Note</div>
+      <div class="sheet-sub" id="voice-tag">All Sections</div>
+      <button class="sheet-close" onclick="closeVoice()">✕</button>
+    </div>
+    <div class="mic-stage">
+      <button class="mic-btn-big" id="mic-big" onclick="toggleRec()">🎤</button>
+      <div class="mic-label" id="mic-lbl">Tap to record</div>
+    </div>
+    <div class="transcript-box" id="tbox"><span class="transcript-ph">Your speech will appear here…</span></div>
+    <div class="sheet-lang">
+      <span>Language</span>
+      <select id="lang-sel" onchange="setLang(this.value)">
+        <option value="en-ZA" selected>English (SA)</option>
+        <option value="en-GB">English (UK)</option>
+        <option value="en-US">English (US)</option>
+        <option value="af-ZA">Afrikaans</option>
+        <option value="zu-ZA">Zulu</option>
+        <option value="xh-ZA">Xhosa</option>
+      </select>
+    </div>
+    <div class="sheet-actions">
+      <button class="sheet-btn sb-ghost" onclick="clearTr()" id="btn-clear" disabled>Clear</button>
+      <button class="sheet-btn sb-ghost" onclick="copyTr()" id="btn-copy" disabled>Copy</button>
+      <button class="sheet-btn sb-primary" onclick="saveVoice()" id="btn-save" disabled>Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PHOTO PICKER SHEET ═══════════ -->
+<div class="sheet-overlay" id="photo-overlay" onclick="if(event.target===this)closePhotoPicker()">
+  <div class="action-sheet">
+    <div class="sheet-handle"></div>
+    <div class="as-title">Add a Photo</div>
+    <button class="as-btn" onclick="pickPhoto('camera')">
+      <div class="as-icon as-ic-cam">📷</div>
+      <div><div>Take Photo</div><div class="as-meta">Use the camera now</div></div>
+    </button>
+    <button class="as-btn" onclick="pickPhoto('gallery')">
+      <div class="as-icon as-ic-gal">🖼️</div>
+      <div><div>Choose from Gallery</div><div class="as-meta">Select existing photo</div></div>
+    </button>
+    <button class="as-cancel" onclick="closePhotoPicker()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+const SECTIONS = [
+  {id:'overview', icon:'📋', name:'Overview',  score:85, items:'3 panels'},
+  {id:'lawns',    icon:'🌿', name:'Lawns',     score:80, items:'Clover issue'},
+  {id:'gardens',  icon:'🌸', name:'Gardens',   score:88, items:'8 upgrades'},
+  {id:'trees',    icon:'🌳', name:'Trees',     score:80, items:'3 urgent'},
+  {id:'invasive', icon:'🚫', name:'Invasive',  score:100,items:'1 species'},
+  {id:'walkways', icon:'🛤️', name:'Walkways',  score:80, items:'Erosion'},
+  {id:'compost',  icon:'♻️', name:'Compost',   score:80, items:'Producing'},
+  {id:'greenhouse',icon:'🌱',name:'Greenhouse',score:60, items:'Needs work'},
+];
+
+const SECTION_DATA = {
+  overview: {
+    score:85,
+    notes:[
+      {label:'Overall Observations', text:'The property presents well with a strong 85% score. Gardens and lawns are in good health. Autumn leaf accumulation is being managed through composting. Key priorities include invasive species removal, dead tree removal, and clover weed control.'},
+      {label:'Inspector Comments', text:'New staff member Charity has joined the team. Compost area producing excellent quality material.'},
+    ],
+    photos:['📊','📋','🏫'],
+    actions:[
+      {pri:'h',text:'Manual weed removal — clover',done:false},
+      {pri:'m',text:'Source LM Berea grass plugs',done:false},
+      {pri:'l',text:'Plant proposed area berms',done:false},
+    ],
+  },
+  lawns: {
+    score:80,
+    notes:[
+      {label:'Appearance & Coverage', text:'Lawns are well maintained and appear healthy and green.'},
+      {label:'Weed Control', text:'Manual weed control needs to be prioritised to control expanding clover infestation.'},
+      {label:'Shaded Areas', text:'LM Berea grass plugs proposed for shaded areas near Yellowwood Classroom and hedge between B1 and workshop.'},
+    ],
+    photos:['🌿','🌱'],
+    actions:[
+      {pri:'h',text:'Manual weed removal — target clover',done:false},
+      {pri:'m',text:'Plant LM Berea plugs in shaded areas',done:false},
+    ],
+  },
+  gardens: {
+    score:88,
+    notes:[
+      {label:'Overall Condition', text:'Gardens are neat, well maintained, and presenting well. Hypoestes aristata, Plectranthus species, and Salvia guaranitica in flower.'},
+      {label:'Seasonal Notes', text:'Autumn leaf accumulation primary challenge. Leaves collected and composted. Ideal time to propagate cuttings.'},
+    ],
+    photos:['🌺','🌿','🍂','🌱'],
+    actions:[
+      {pri:'l',text:'Sage Classroom garden upgrade',done:true},
+      {pri:'l',text:'Tool shed planted with Hypoestes',done:true},
+      {pri:'l',text:'Parking berm upgrade complete',done:true},
+      {pri:'m',text:'Reception storage shed garden upgrade',done:false},
+      {pri:'m',text:'B4 — plant shade groundcovers',done:false},
+      {pri:'l',text:'Pre-Primary side walls planting',done:false},
+    ],
+  },
+  trees: {
+    score:80,
+    notes:[
+      {label:'Tree Care', text:'Trees should be regularly inspected and pruned. Watershoots regularly removed.'},
+      {label:'Disease Treatment', text:'Lemon trees treated for chlorosis with Magnesium sulphate and Iron chelates. Significant improvement.'},
+    ],
+    photos:['🌳','🌿'],
+    actions:[
+      {pri:'h',text:'Remove 3 dead Poplar trees — staff room',done:false},
+      {pri:'h',text:'Remove fig tree at B7 south wall',done:false},
+      {pri:'m',text:'Crown-lifting inspection on all trees',done:false},
+      {pri:'l',text:'Lemon tree chlorosis treated',done:true},
+    ],
+  },
+  invasive: {
+    score:100,
+    notes:[
+      {label:'Species Detected', text:'Canna indica (Indian Shot) at B2 — NEMBA Category 1b. Prohibited in Western Cape. Must be removed and destroyed.'},
+    ],
+    photos:['🚫'],
+    actions:[
+      {pri:'h',text:'Remove Canna indica from B2',done:false},
+    ],
+  },
+  walkways: {
+    score:80,
+    notes:[
+      {label:'General Condition', text:'Walkways generally in good condition. Weed regrowth beginning — needs attention before spreading.'},
+      {label:'Erosion Alert', text:'Soil erosion starting between Willow and Oak classrooms. Address with terracing and mulch.'},
+    ],
+    photos:['🛤️','⚠️'],
+    actions:[
+      {pri:'m',text:'Address Willow/Oak erosion with terracing',done:false},
+      {pri:'m',text:'Weed walkways before regrowth spreads',done:false},
+    ],
+  },
+  compost: {
+    score:80,
+    notes:[{label:'Status', text:'Composting area maintained well. Producing good quality compost. Autumn leaves being collected.'}],
+    photos:['♻️'],
+    actions:[],
+  },
+  greenhouse: {
+    score:60,
+    notes:[{label:'Status', text:'Needs neat tidying. Weed control priority. Dead cuttings need replacement.'}],
+    photos:['🌱'],
+    actions:[{pri:'m',text:'Tidy greenhouse and replace dead cuttings',done:false}],
+  },
+};
+
+const ACTIONS = [
+  {pri:'h',sec:'invasive',text:'Remove Canna indica (NEMBA Cat. 1b) from B2',done:false},
+  {pri:'h',sec:'trees',text:'Remove 3 dead Poplar trees — relocate beehive first',done:false},
+  {pri:'h',sec:'trees',text:'Remove self-seeded fig tree at B7 south wall',done:false},
+  {pri:'h',sec:'lawns',text:'Manual lawn weed control — clover expanding',done:false},
+  {pri:'m',sec:'lawns',text:'Install LM Berea grass plugs in shaded areas',done:false},
+  {pri:'m',sec:'walkways',text:'Address Willow/Oak erosion with terracing',done:false},
+  {pri:'m',sec:'gardens',text:'Upgrade Reception storage shed garden',done:false},
+  {pri:'m',sec:'walkways',text:'Weed walkways before Kikuyu spreads',done:false},
+  {pri:'m',sec:'walkways',text:'Irrigation system check — leaks and nozzles',done:false},
+  {pri:'m',sec:'trees',text:'Crown-lift inspection on all trees',done:false},
+  {pri:'l',sec:'lawns',text:'Overseed Pre-Primary Wonder Lawn',done:false},
+  {pri:'l',sec:'gardens',text:'Plant parking berms as class project',done:false},
+  {pri:'l',sec:'gardens',text:'Sage Classroom front garden upgrade',done:true},
+  {pri:'l',sec:'gardens',text:'Tool shed Hypoestes planted',done:true},
+  {pri:'l',sec:'gardens',text:'Parking berm + reception waiting area',done:true},
+  {pri:'l',sec:'trees',text:'Lemon trees chlorosis treated',done:true},
+  {pri:'l',sec:'gardens',text:'Hypoestes along workshop fence',done:true},
+  {pri:'l',sec:'gardens',text:'Cineraria saxifraga next to AstroTurf',done:true},
+  {pri:'l',sec:'gardens',text:'Dymondia trialled between pavers',done:true},
+  {pri:'l',sec:'lawns',text:'Wonder Lawn under Pre-Primary pines',done:true},
+];
+
+let currentTab = 'home';
+let currentSection = null;
+let currentDetailTab = 'notes';
+let actionFilter = 'all';
+
+/* ═══════════════════════════════════════
+   TAB NAVIGATION
+═══════════════════════════════════════ */
+function setTab(tab, el){
+  closeSection();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('scr-'+tab).classList.add('active');
+  if(el) el.classList.add('on');
+  else {
+    const btn = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
+    if(btn) btn.classList.add('on');
+  }
+  currentTab = tab;
+  // Update app bar
+  const titles = {home:'LifeAudit', inspect:'Sections', actions:'All Actions', more:'More'};
+  const subs   = {home:'Newberry House · April 2026', inspect:'Select a section to inspect', actions:'20 items', more:'Reports, settings & sync'};
+  document.getElementById('appbar-title').textContent = titles[tab];
+  document.getElementById('appbar-sub').textContent   = subs[tab];
+  document.getElementById('appbar').classList.remove('has-back');
+
+  if(tab==='inspect') buildSectionGrid();
+  if(tab==='actions') buildActionsList();
+  // Scroll screen back to top
+  document.getElementById('scr-'+tab).scrollTop = 0;
+}
+
+function goHome(){ setTab('home'); }
+
+function showActions(filter){
+  setTab('actions');
+  if(filter){
+    actionFilter = filter;
+    document.querySelectorAll('#action-filters .fpill').forEach((b,i)=>{
+      b.classList.toggle('on', ['all','urgent','pending','done'][i] === filter);
+    });
+    buildActionsList();
+  }
+}
+
+/* ═══════════════════════════════════════
+   SECTION GRID + DETAIL
+═══════════════════════════════════════ */
+function buildSectionGrid(filter=''){
+  const grid = document.getElementById('section-grid');
+  grid.innerHTML = '';
+  const f = filter.toLowerCase();
+  SECTIONS.filter(s => !f || s.name.toLowerCase().includes(f)).forEach(s=>{
+    const scoreClass = s.score >= 80 ? 'ss-ex' : s.score >= 60 ? 'ss-ac' : 'ss-po';
+    const card = document.createElement('div');
+    card.className = 'sect-card';
+    card.onclick = () => openSection(s.id);
+    card.innerHTML = `
+      <div class="sect-icon">${s.icon}</div>
+      <div class="sect-name">${s.name}</div>
+      <div class="sect-stats">
+        <div class="sect-stat">${s.items}</div>
+        <div class="sect-score ${scoreClass}">${s.score}%</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  if(grid.children.length === 0){
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-title">No sections found</div></div>';
+  }
+}
+
+function searchSections(q){ buildSectionGrid(q); }
+
+function openSection(id){
+  currentSection = id;
+  const sec = SECTIONS.find(s => s.id === id);
+  if(!sec) return;
+  document.getElementById('detail-title').textContent = sec.name;
+  document.getElementById('detail-subtitle').textContent = 'Score: ' + sec.score + '% · Tap to edit';
+  document.getElementById('scr-detail').classList.add('active');
+  setDetailTab('notes', document.querySelector('#scr-detail .tab-bar button'));
+}
+
+function closeSection(){
+  document.getElementById('scr-detail').classList.remove('active');
+  currentSection = null;
+}
+
+function setDetailTab(tab, el){
+  currentDetailTab = tab;
+  document.querySelectorAll('#scr-detail .tab-bar button').forEach(b => b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderDetailContent();
+}
+
+function renderDetailContent(){
+  if(!currentSection) return;
+  const data = SECTION_DATA[currentSection] || {score:50, notes:[], photos:[], actions:[]};
+  const c = document.getElementById('detail-content');
+
+  if(currentDetailTab === 'notes'){
+    let html = `
+      <div class="score-block">
+        <div class="score-block-hdr">
+          <div class="score-block-lbl">Section Score</div>
+          <div class="score-block-val">${data.score}%</div>
+        </div>
+        <div class="star-row">${[1,2,3,4,5].map(n=>{
+          const stars = Math.round(data.score/20);
+          return `<div class="star ${n<=stars?'on':''}" onclick="setStar('${currentSection}',${n})">${n}</div>`;
+        }).join('')}</div>
+      </div>
+    `;
+    data.notes.forEach(n => {
+      html += `<div class="field-block">
+        <div class="field-lbl">${n.label}</div>
+        <textarea>${n.text}</textarea>
+      </div>`;
+    });
+    html += `<div class="field-block" style="border:1.5px dashed var(--bd);background:transparent;text-align:center;cursor:pointer;color:var(--gm);font-weight:600" onclick="addNote()">＋ Add Note</div>`;
+    c.innerHTML = html;
+  }
+  else if(currentDetailTab === 'photos'){
+    const photos = data.photos || [];
+    let html = `<div class="field-block">
+      <div class="field-lbl">📷 Photos · ${photos.length} attached</div>
+      <div class="photo-grid-m ${photos.length > 3 ? 'col3' : ''}">`;
+    photos.forEach((p,i) => {
+      html += `<div class="photo-slot-m has-img" data-idx="${i}">
+        <div class="photo-icon-m" style="font-size:36px">${p}</div>
+        <button class="rm-btn" onclick="rmPhoto(${i})">✕</button>
+      </div>`;
+    });
+    html += `<div class="photo-slot-m" onclick="openPhotoPicker()">
+      <div class="photo-icon-m">📷</div><span>Add</span>
+    </div></div></div>
+    <button class="sheet-btn sb-primary" style="width:100%;margin-top:1rem" onclick="openPhotoPicker()">📷 Take New Photo</button>`;
+    c.innerHTML = html;
+  }
+  else if(currentDetailTab === 'actions'){
+    const actions = data.actions || [];
+    let html = '<div class="action-list-m" style="padding:0">';
+    if(actions.length === 0){
+      html += '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No actions yet</div><div class="empty-text">Tap + below to add</div></div>';
+    } else {
+      actions.forEach((a,i) => {
+        html += `<div class="action-m am-${a.pri}">
+          <div class="action-cb-m ${a.done?'checked':''}" onclick="toggleAction('${currentSection}',${i},this)"></div>
+          <div class="action-body">
+            <div class="action-text-m ${a.done?'done':''}">${a.text}</div>
+            <div class="action-meta">
+              <span class="action-pri">${a.pri==='h'?'High':a.pri==='m'?'Medium':'Low'}</span>
+              <span>${a.done?'Completed':'Pending'}</span>
+            </div>
+          </div>
+        </div>`;
+      });
+    }
+    html += '</div>';
+    html += `<button class="sheet-btn sb-primary" style="width:100%;margin-top:1rem" onclick="openFabFor('${currentSection}')">＋ Add Action</button>`;
+    c.innerHTML = html;
+  }
+}
+
+function setStar(sec, n){
+  const score = n*20;
+  SECTION_DATA[sec].score = score;
+  const s = SECTIONS.find(x=>x.id===sec);
+  if(s) s.score = score;
+  renderDetailContent();
+  showToast('Score updated: '+score+'%');
+}
+
+function toggleAction(sec, idx, el){
+  const a = SECTION_DATA[sec].actions[idx];
+  a.done = !a.done;
+  el.classList.toggle('checked', a.done);
+  el.parentElement.querySelector('.action-text-m').classList.toggle('done', a.done);
+  showToast(a.done?'Marked done ✓':'Marked pending');
+}
+
+function addNote(){
+  const data = SECTION_DATA[currentSection];
+  data.notes.push({label:'New Note', text:''});
+  renderDetailContent();
+}
+
+function rmPhoto(i){
+  const data = SECTION_DATA[currentSection];
+  data.photos.splice(i,1);
+  renderDetailContent();
+  showToast('Photo removed');
+}
+
+/* ═══════════════════════════════════════
+   ACTIONS LIST
+═══════════════════════════════════════ */
+function filterActions(f, el){
+  actionFilter = f;
+  document.querySelectorAll('#action-filters .fpill').forEach(b => b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  buildActionsList();
+}
+
+function buildActionsList(){
+  const list = document.getElementById('action-list-m');
+  const filtered = ACTIONS.filter(a => {
+    if(actionFilter === 'all') return true;
+    if(actionFilter === 'urgent') return a.pri === 'h' && !a.done;
+    if(actionFilter === 'pending') return !a.done && a.pri !== 'h';
+    if(actionFilter === 'done') return a.done;
+    return true;
+  });
+  if(filtered.length === 0){
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">No items here</div><div class="empty-text">Try a different filter</div></div>';
+    return;
+  }
+  list.innerHTML = filtered.map((a,i) => {
+    const idx = ACTIONS.indexOf(a);
+    return `<div class="action-m am-${a.pri}">
+      <div class="action-cb-m ${a.done?'checked':''}" onclick="toggleGlobalAction(${idx},this)"></div>
+      <div class="action-body">
+        <div class="action-text-m ${a.done?'done':''}">${a.text}</div>
+        <div class="action-meta">
+          <span class="action-pri">${a.pri==='h'?'High':a.pri==='m'?'Medium':'Low'}</span>
+          <span>· ${a.sec}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleGlobalAction(idx, el){
+  ACTIONS[idx].done = !ACTIONS[idx].done;
+  el.classList.toggle('checked', ACTIONS[idx].done);
+  const tx = el.parentElement.querySelector('.action-text-m');
+  tx.classList.toggle('done', ACTIONS[idx].done);
+  showToast(ACTIONS[idx].done?'Done ✓':'Reopened');
+}
+
+/* ═══════════════════════════════════════
+   FAB
+═══════════════════════════════════════ */
+function openFab(){
+  document.getElementById('fab-overlay').classList.add('open');
+}
+function openFabFor(sec){
+  pendingSection = sec;
+  openFab();
+}
+function closeFab(){
+  document.getElementById('fab-overlay').classList.remove('open');
+}
+function quickAction(type){
+  closeFab();
+  if(type==='voice')  openVoice();
+  if(type==='camera') openPhotoPicker();
+  if(type==='note')   showToast('Quick note coming soon');
+  if(type==='task')   showToast('Add action item');
+}
+
+/* ═══════════════════════════════════════
+   PHOTO PICKER
+═══════════════════════════════════════ */
+let pendingSection = null;
+function openPhotoPicker(){
+  if(!pendingSection) pendingSection = currentSection || 'overview';
+  document.getElementById('photo-overlay').classList.add('open');
+}
+function closePhotoPicker(){
+  document.getElementById('photo-overlay').classList.remove('open');
+}
+function pickPhoto(source){
+  closePhotoPicker();
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  if(source==='camera') inp.setAttribute('capture','environment');
+  inp.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      // Add to section data (just push a placeholder data URL marker)
+      const sec = pendingSection || currentSection || 'overview';
+      if(!SECTION_DATA[sec].photos) SECTION_DATA[sec].photos = [];
+      SECTION_DATA[sec].photos.push('📷');
+      showToast(source==='camera'?'Photo captured ✓':'Photo added ✓');
+      if(currentSection === sec && currentDetailTab === 'photos') renderDetailContent();
+      pendingSection = null;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+/* ═══════════════════════════════════════
+   VOICE
+═══════════════════════════════════════ */
+const Voice = {
+  recognition:null, recording:false, finalText:'', interimText:'', lang:'en-ZA', unsupported:false,
+  init(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ this.unsupported = true; return; }
+    this.recognition = new SR();
+    this.recognition.continuous = true;
+    this.recognition.interimResults = true;
+    this.recognition.lang = this.lang;
+    this.recognition.onresult = e => {
+      let interim = '';
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) this.finalText += t + ' ';
+        else interim = t;
+      }
+      this.interimText = interim;
+      this.render();
+    };
+    this.recognition.onerror = e => {
+      if(e.error === 'no-speech') return;
+      if(e.error === 'not-allowed'){ showToast('Microphone permission denied'); this.stop(); }
+    };
+    this.recognition.onend = () => {
+      if(this.recording){ try{ this.recognition.start(); }catch(_){} }
+    };
+  },
+  render(){
+    const box = document.getElementById('tbox');
+    const full = this.finalText + this.interimText;
+    if(!full.trim()) box.innerHTML = '<span class="transcript-ph">Your speech will appear here…</span>';
+    else box.innerHTML = `<span>${esc(this.finalText)}</span><span class="interim">${esc(this.interimText)}</span>`;
+    box.scrollTop = box.scrollHeight;
+    const has = !!full.trim();
+    document.getElementById('btn-clear').disabled = !has;
+    document.getElementById('btn-copy').disabled  = !has;
+    document.getElementById('btn-save').disabled  = !has;
+  },
+  start(){
+    if(!this.recognition) this.init();
+    if(this.unsupported){ showToast('Speech not supported on this browser'); return; }
+    this.recording = true;
+    this.recognition.lang = this.lang;
+    try{ this.recognition.start(); }catch(_){}
+    const btn = document.getElementById('mic-big');
+    btn.classList.add('rec'); btn.textContent = '⏹';
+    const lbl = document.getElementById('mic-lbl');
+    lbl.textContent = 'Recording… tap to stop'; lbl.style.color = 'var(--rs)';
+  },
+  stop(){
+    this.recording = false;
+    try{ this.recognition.stop(); }catch(_){}
+    const btn = document.getElementById('mic-big');
+    if(btn){ btn.classList.remove('rec'); btn.textContent = '🎤'; }
+    const lbl = document.getElementById('mic-lbl');
+    if(lbl){ lbl.textContent = 'Tap to record'; lbl.style.color = ''; }
+  },
+};
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function openVoice(sec){
+  Voice.finalText = ''; Voice.interimText = ''; Voice.render();
+  const tag = pendingSection || currentSection || 'all';
+  document.getElementById('voice-tag').textContent = (tag.charAt(0).toUpperCase()+tag.slice(1));
+  document.getElementById('voice-overlay').classList.add('open');
+}
+function closeVoice(){
+  if(Voice.recording) Voice.stop();
+  document.getElementById('voice-overlay').classList.remove('open');
+}
+function toggleRec(){ Voice.recording ? Voice.stop() : Voice.start(); }
+function setLang(l){ Voice.lang = l; if(Voice.recognition) Voice.recognition.lang = l; }
+function clearTr(){ Voice.finalText=''; Voice.interimText=''; Voice.render(); }
+function copyTr(){
+  const t = (Voice.finalText + Voice.interimText).trim(); if(!t) return;
+  navigator.clipboard.writeText(t).then(()=>showToast('Copied ✓')).catch(()=>showToast('Copied ✓'));
+}
+function saveVoice(){
+  const t = (Voice.finalText + Voice.interimText).trim();
+  if(!t) return;
+  const sec = pendingSection || currentSection || 'overview';
+  if(Voice.recording) Voice.stop();
+  if(!SECTION_DATA[sec]) SECTION_DATA[sec] = {score:80, notes:[], photos:[], actions:[]};
+  const now = new Date().toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  SECTION_DATA[sec].notes.push({label:'🎤 Voice Note · '+now, text:t});
+  closeVoice();
+  showToast('Voice note saved ✓');
+  if(currentSection === sec) renderDetailContent();
+  pendingSection = null;
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+buildSectionGrid();
+buildActionsList();
+Voice.init();
+
+// Prevent iOS bounce/zoom on the app shell
+document.addEventListener('touchmove', e => {
+  if(!e.target.closest('.screen,.screen-detail,.sheet,.action-sheet,textarea,input')){
+    e.preventDefault();
+  }
+}, {passive:false});
+</script>
+</body>
+</html>
